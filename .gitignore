@@ -1,0 +1,33 @@
+# Laravel / PHP
+/vendor/
+/homestead/
+/node_modules/
+/*.env*
+/phpunit.xml*
+/phpunit.xml.dist/
+
+# Build / Compiled
+/.artisan
+/.composer
+
+# IDE
+/.vscode/
+/*.code-workspace
+
+# Executables
+/artisan
+/composer.phar
+
+# Laravel Specific
+/storage/
+/bootstrap/cache/
+
+# Flutter
+/.dart_tool/
+/.build/
+/*.flattened*
+
+# OS
+.DS_Store
+/Local/
+/Temp/
