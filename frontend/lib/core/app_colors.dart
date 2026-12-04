@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color background = Color(0xFFF0F5FD);
-  static const Color primary = Color(0xFF185098);
-  static const Color accent = Color(0xFF4080E0);
-  static const Color light = Color(0xFFD0E8F8);
-  static const Color card = Color(0xFFFFFFFF);
-  static const Color star = Color(0xFFFFC107);
+  static const background = Color(0xFFF0F5FD);
+  static const primary = Color(0xFF1D529F); // tombol utama
+  static const navy = Color(0xFF103B6D); // judul & teks tebal
+  static const brand = Color(0xFF014CBA); // "Care" pada logo teks
+  static const accent = Color(0xFF4082E1); // banner, tab aktif, kategori
+  static const light = Color(0xFFD0E8F8);
+  static const card = Color(0xFFFFFFFF);
+  static const star = Color(0xFFFFC107);
 }

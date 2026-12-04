@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
+
 import 'core/app_theme.dart';
 import 'screens/splash/splash_screen.dart';
 
-void main() {
-  runApp(const KostCareApp());
-}
+void main() => runApp(const KostCareApp());
 
 class KostCareApp extends StatelessWidget {
   const KostCareApp({super.key});
@@ -13,9 +12,22 @@ class KostCareApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'KostCare',
-      theme: AppTheme.light(),
-      home: const SplashScreen(),
       debugShowCheckedModeBanner: false,
+      theme: AppTheme.light(),
+      // Membatasi lebar agar di Chrome terlihat seperti layar HP.
+      builder: (context, child) {
+        return ColoredBox(
+          color: const Color(0xFFDDE5F2),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 412),
+              child: ClipRect(child: child),
+            ),
+          ),
+        );
+      },
+      home: const SplashScreen(),
     );
   }
 }
