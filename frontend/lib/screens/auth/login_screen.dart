@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:kostcare/widgets/app_text_field.dart';
-import 'package:kostcare/widgets/google_button.dart';
+
+import '../../widgets/app_text_field.dart';
+import '../../widgets/auth_layout.dart';
+import '../../widgets/auth_parts.dart';
+import '../../widgets/google_button.dart';
+import '../../widgets/primary_button.dart';
+import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -10,156 +15,72 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _isPassword = true;
+  final _formKey = GlobalKey<FormState>();
+  final _emailC = TextEditingController();
+  final _passC = TextEditingController();
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    _emailC.dispose();
+    _passC.dispose();
     super.dispose();
+  }
+
+  void _login() {
+    if (_formKey.currentState!.validate()) {
+      // Sementara: belum terhubung ke backend.
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Login berhasil (data dummy)')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SizedBox(height: 48),
-            // Logo
-            Image.asset(
-              'assets/images/logo.png',
-              width: 64,
-              height: 64,
-              errorBuilder: (context, error, stackTrace) => const Icon(
-                Icons.home,
-                size: 64,
-                color: Colors.grey,
-              ),
-            ),
-            const SizedBox(height: 24),
-            // Title
-            const Text(
-              'Halo, Selamat Datang!',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF185098),
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Masuk ke akun KostCare Anda',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 14,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 24),
-            // Email field
-            const Text(
-              'Email',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            AppTextField(
-              controller: _emailController,
-              hint: 'Alamat email',
-              icon: Icons.email,
-              keyboardType: TextInputType.emailAddress,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Email wajib diisi';
-                }
-                if (!value.contains('@')) {
-                  return 'Email harus mengandung @';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            // Password field
-            const Text(
-              'Password',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
-              ),
-            ),
-            const SizedBox(height: 8),
-            AppTextField(
-              controller: _passwordController,
-              hint: 'Kata sandi',
-              icon: Icons.lock,
-              isPassword: true,
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Password wajib diisi';
-                }
-                if (value.length < 6) {
-                  return 'Password minimal 6 karakter';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 24),
-            // Login button
-            ElevatedButton(
-              onPressed: () {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Login berhasil (sementara)')),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF185098),
-                foregroundColor: Colors.white,
-                minimumSize: const Size(double.infinity, 52),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26),
-                ),
-              ),
-              child: const Text('Masuk'),
-            ),
-            const SizedBox(height: 12),
-            // "Belum punya akun? Daftar"
-            TextButton(
-              onPressed: () {
-                if (context.mounted) {
-                  Navigator.pushNamed(context, '/register');
-                }
-              },
-              child: const Text('Belum punya akun? Daftar'),
-            ),
-            const SizedBox(height: 16),
-            // "atau"
-            const Text(
-              'atau',
-              style: TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            // Login dengan Google
-            const GoogleButton(),
-            const SizedBox(height: 32),
-          ],
+    return AuthLayout(
+      formKey: _formKey,
+      title: 'Halo, Selamat Datang!',
+      subtitle: 'Masuk untuk melanjutkan pengalaman\nterbaik bersama KostCare.',
+      children: [
+        AppTextField(
+          hint: 'Email',
+          icon: Icons.mail_outline,
+          controller: _emailC,
+          keyboardType: TextInputType.emailAddress,
+          validator: (v) {
+            if (v == null || v.trim().isEmpty) return 'Email wajib diisi';
+            if (!v.contains('@')) return 'Format email tidak valid';
+            return null;
+          },
         ),
-      ),
+        const SizedBox(height: 15),
+        AppTextField(
+          hint: 'Password',
+          icon: Icons.lock_outline,
+          isPassword: true,
+          controller: _passC,
+          validator: (v) {
+            if (v == null || v.isEmpty) return 'Password wajib diisi';
+            if (v.length < 6) return 'Minimal 6 karakter';
+            return null;
+          },
+        ),
+        const SizedBox(height: 22),
+        PrimaryButton(label: 'Login', onPressed: _login),
+        const SizedBox(height: 14),
+        AuthSwitchText(
+          question: 'Belum punya akun?',
+          action: 'Daftar',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+          ),
+        ),
+        const SizedBox(height: 14),
+        const OrDivider(),
+        const SizedBox(height: 16),
+        GoogleButton(label: 'Login dengan Google', onPressed: () {}),
+      ],
     );
   }
 }
