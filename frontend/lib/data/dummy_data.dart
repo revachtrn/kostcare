@@ -1,0 +1,156 @@
+import '../models/models.dart';
+
+const dummyServices = <Service>[
+  Service(
+    id: 'basic',
+    name: 'Basic Clean',
+    category: 'cleaning',
+    shortDesc: 'Pembersihan standar untuk kamar bersih dan rapi',
+    detailDesc: 'Pembersihan menyeluruh untuk kamar lebih higienis dan nyaman.',
+    price: 75000,
+    unit: 'kamar',
+    image: 'assets/images/service_basic_clean.jpg',
+    includes: [
+      'Membersihkan lantai & permukaan',
+      'Merapikan tempat tidur',
+      'Membuang sampah',
+    ],
+    addons: [
+      Addon('Vacuum Cleaner', 30000),
+      Addon('Merapikan Barang Kos', 20000),
+    ],
+    rating: 4.9,
+    reviewCount: 3,
+  ),
+  Service(
+    id: 'deep',
+    name: 'Deep Clean',
+    category: 'cleaning',
+    shortDesc: 'Pembersihan menyeluruh hingga sela ruangan agar lebih higienis',
+    detailDesc:
+        'Pembersihan mendalam hingga sudut dan sela ruangan yang jarang terjangkau.',
+    price: 120000,
+    unit: 'kamar',
+    image: 'assets/images/service_deep_clean.jpg',
+    includes: [
+      'Membersihkan sudut dan sela ruangan',
+      'Membersihkan debu pada furnitur',
+      'Mengepel dan menyedot lantai',
+      'Membuang sampah',
+    ],
+    addons: [
+      Addon('Vacuum Cleaner', 30000),
+      Addon('Semprot Disinfektan', 25000),
+    ],
+    rating: 4.8,
+    reviewCount: 5,
+  ),
+  Service(
+    id: 'kamar_mandi',
+    name: 'Kamar Mandi',
+    category: 'cleaning',
+    shortDesc: 'Mengangkat kerak dan noda agar bebas bau.',
+    detailDesc: 'Pembersihan kamar mandi dari kerak, noda, dan bau tidak sedap.',
+    price: 60000,
+    unit: 'kamar mandi',
+    image: 'assets/images/service_kamar_mandi.jpg',
+    includes: [
+      'Menyikat lantai dan dinding',
+      'Membersihkan kloset dan wastafel',
+      'Menghilangkan kerak dan noda',
+    ],
+    addons: [
+      Addon('Semprot Disinfektan', 25000),
+    ],
+    rating: 4.8,
+    reviewCount: 4,
+  ),
+  Service(
+    id: 'cuci_piring',
+    name: 'Cuci Piring',
+    category: 'cleaning',
+    shortDesc: 'Membersihkan alat makan dari sisa makanan dan minyak',
+    detailDesc: 'Mencuci alat makan dan dapur kecil sampai bersih dan bebas minyak.',
+    price: 30000,
+    unit: 'sesi',
+    image: 'assets/images/service_cuci_piring.jpg',
+    includes: [
+      'Mencuci piring, gelas, dan sendok',
+      'Membersihkan wastafel cuci',
+      'Merapikan rak piring',
+    ],
+    addons: [
+      Addon('Membersihkan Kompor', 20000),
+    ],
+    rating: 4.7,
+    reviewCount: 2,
+  ),
+  Service(
+    id: 'lipat',
+    name: 'Lipat Pakaian',
+    category: 'laundry',
+    shortDesc: 'Merapikan pakaian agar tertata dan hemat ruang',
+    detailDesc: 'Pakaian dilipat rapi dan ditata supaya lemari lebih lega.',
+    price: 25000,
+    unit: 'keranjang',
+    image: 'assets/images/service_lipat_pakaian.jpg',
+    includes: [
+      'Melipat pakaian dengan rapi',
+      'Memilah berdasarkan jenis',
+      'Menata di lemari',
+    ],
+    addons: [
+      Addon('Pewangi Pakaian', 10000),
+    ],
+    rating: 4.9,
+    reviewCount: 3,
+  ),
+  Service(
+    id: 'setrika',
+    name: 'Setrika Pakaian',
+    category: 'laundry',
+    shortDesc: 'Melicinkan pakaian kusut agar siap dipakai',
+    detailDesc: 'Pakaian disetrika sampai licin dan dilipat siap pakai.',
+    price: 35000,
+    unit: 'keranjang',
+    image: 'assets/images/service_setrika.jpg',
+    includes: [
+      'Menyetrika pakaian hingga licin',
+      'Melipat setelah disetrika',
+    ],
+    addons: [
+      Addon('Pewangi Pakaian', 10000),
+    ],
+    rating: 4.8,
+    reviewCount: 3,
+  ),
+];
+
+const dummyArticles = <Article>[
+  Article(
+    title: '5 Tips Menjaga Kamar Kos Tetap Bersih',
+    readMinutes: 3,
+    image: 'assets/images/article_1.jpg',
+    content: [
+      'Kamar kos yang bersih membuat tidur lebih nyenyak dan belajar lebih fokus. Berikut lima kebiasaan sederhana yang bisa kamu mulai hari ini.',
+      '1. Rapikan tempat tidur setiap pagi. Hanya butuh satu menit, tetapi kamar langsung terlihat lebih rapi.',
+      '2. Buang sampah setiap hari. Sampah yang menumpuk mengundang serangga dan menimbulkan bau.',
+      '3. Sapu dan pel lantai seminggu dua kali. Debu menumpuk lebih cepat di kamar yang jarang dibuka jendelanya.',
+      '4. Buka jendela agar sirkulasi udara lancar. Udara segar mengurangi lembap dan bau apek.',
+      '5. Sediakan tempat khusus untuk barang. Kalau semuanya punya tempat, kamar tidak mudah berantakan.',
+    ],
+  ),
+  Article(
+    title: 'Cara Merapikan Pakaian Anak Kos',
+    readMinutes: 3,
+    image: 'assets/images/article_2.jpg',
+    content: [
+      'Ruang lemari di kos biasanya terbatas. Dengan cara melipat dan menata yang tepat, pakaian bisa muat lebih banyak dan mudah dicari.',
+      '1. Pisahkan pakaian berdasarkan jenis, misalnya kaos, kemeja, celana, dan pakaian dalam.',
+      '2. Lipat pakaian dengan teknik berdiri (gulung atau lipat vertikal) agar semua terlihat sekaligus.',
+      '3. Gantung pakaian yang mudah kusut seperti kemeja dan jaket.',
+      '4. Gunakan kotak atau keranjang kecil untuk aksesori dan pakaian dalam.',
+      '5. Rapikan lemari seminggu sekali supaya tidak menumpuk.',
+    ],
+  ),
+];
