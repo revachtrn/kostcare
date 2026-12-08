@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/format.dart';
+import '../../data/review_data.dart';
 import '../../models/models.dart';
+import '../../models/review.dart';
+import '../../providers/app_providers.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/ui_parts.dart';
 import '../booking/booking_screen.dart';
@@ -32,6 +36,9 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final orders = context.watch<OrderProvider>().orders;
+    final stats = ReviewStats.from(reviewsFor(s.id, orders));
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -113,7 +120,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                     size: 16, color: AppColors.star),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '${s.rating}',
+                                  stats.averageText,
                                   style: const TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -122,7 +129,7 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '(${s.reviewCount} ulasan)',
+                                  '(${stats.count} ulasan)',
                                   style: const TextStyle(
                                     fontSize: 12,
                                     color: Color(0xFF7C8594),
