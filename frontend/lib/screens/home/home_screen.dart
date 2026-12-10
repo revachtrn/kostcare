@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../data/dummy_data.dart';
 import '../../providers/app_providers.dart';
+import '../../widgets/home_banner.dart';
 import '../../widgets/ui_parts.dart';
 import '../assistant/assistant_screen.dart';
 import 'article_screen.dart';
@@ -45,7 +46,7 @@ class HomeScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     const Text(
-                      'Kamar bersih, harimu lebih nyaman',
+                      'Kamar bersih, harimu lebih nyaman ✨',
                       style: TextStyle(fontSize: 12, color: AppColors.navy),
                     ),
                   ],
@@ -65,10 +66,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          const PromoBanner(
-            title: 'Your Room,\nOur Care!',
-            subtitle: 'Nikmati layanan kebersihan\ntanpa repot.',
-          ),
+          const HomeBanner(),
           const SizedBox(height: 22),
           const Text(
             'Kategori Layanan',
