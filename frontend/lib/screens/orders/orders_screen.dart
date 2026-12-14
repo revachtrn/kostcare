@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // TAMBAHAN UNTUK FONT INTER
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/format.dart';
 import '../../models/models.dart';
 import '../../providers/app_providers.dart';
+import '../../widgets/motion.dart';
+import '../../widgets/page_header.dart';
 import '../../widgets/primary_button.dart';
 import '../../widgets/status_chip.dart';
+import '../../widgets/ui_parts.dart';
 import '../payment/payment_screen.dart';
-import '../review/rating_screen.dart';
+
+bool _inProgress(Order o) =>
+    o.status == OrderStatus.diproses || o.status == OrderStatus.dalamPerjalanan;
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -15,35 +21,36 @@ class OrdersScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final list = context.watch<OrderProvider>().active;
+    final head = list.isEmpty ? null : list.first;
+    final mascotStatus = (head != null && _inProgress(head)) ? head.status : null;
 
     return SafeArea(
       child: Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.only(top: 14, bottom: 10),
-            child: Text(
-              'Pesanan Saya',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                color: AppColors.navy,
-              ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+            child: PageHeader(
+              title: 'Pesanan Saya',
+              subtitle: list.isEmpty
+                  ? 'Pantau status pesananmu di sini'
+                  : '${list.length} pesanan aktif',
             ),
           ),
           Expanded(
             child: list.isEmpty
                 ? const _EmptyOrders()
                 : ListView(
-                    padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                     children: [
-                      for (final o in list)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _OrderCard(order: o),
+                      for (var i = 0; i < list.length; i++)
+                        FadeSlideIn(
+                          index: i,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: _OrderCard(order: list[i]),
+                          ),
                         ),
-                      if (list.first.status == OrderStatus.diproses ||
-                          list.first.status == OrderStatus.dalamPerjalanan)
-                        _Illustration(status: list.first.status),
+                      if (mascotStatus != null) _Mascot(status: mascotStatus),
                     ],
                   ),
           ),
@@ -64,22 +71,43 @@ class _EmptyOrders extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.assignment_outlined,
-                size: 72, color: AppColors.accent.withValues(alpha: 0.5)),
-            const SizedBox(height: 12),
-            const Text(
+            Container(
+              width: 160,
+              height: 160,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.light.withValues(alpha: 0.7),
+              ),
+              child: Image.asset(
+                'assets/images/petugas.png',
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.assignment_outlined,
+                  size: 64,
+                  color: AppColors.accent,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
               'Belum ada pesanan aktif',
-              style: TextStyle(
+              // FONT INTER
+              style: GoogleFonts.inter(
                 fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: AppColors.navy,
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Pesan layanan kebersihan untuk kamar kosmu.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, color: Color(0xFF7C8594)),
+              // FONT INTER
+              style: GoogleFonts.inter(
+                fontSize: 12, 
+                color: const Color(0xFF7C8594),
+              ),
             ),
             const SizedBox(height: 18),
             SizedBox(
@@ -110,20 +138,18 @@ class _OrderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = order.data;
-    final op = context.read<OrderProvider>();
-    final inProgress = order.status == OrderStatus.diproses ||
-        order.status == OrderStatus.dalamPerjalanan;
 
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: const Color(0xFFE6ECF7)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: AppColors.primary.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
@@ -133,58 +159,73 @@ class _OrderCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              AssetPhoto(
+                path: d.service.image,
+                width: 56,
+                height: 56,
+                radius: BorderRadius.circular(14),
+              ),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Pesanan #${order.code}',
-                      style: const TextStyle(
-                        fontSize: 13,
+                      d.service.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      // FONT INTER
+                      style: GoogleFonts.inter(
+                        fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${tanggalLengkap(d.date)}, ${d.timeSlot.replaceAll(' ', '')}',
-                      style: const TextStyle(
+                      '#${order.code}',
+                      // FONT INTER
+                      style: GoogleFonts.inter(
                         fontSize: 11,
-                        color: Color(0xFF7C8594),
+                        color: const Color(0xFF7C8594),
                       ),
                     ),
+                    const SizedBox(height: 6),
+                    StatusChip(status: order.status),
                   ],
                 ),
               ),
-              StatusChip(status: order.status),
             ],
           ),
-          const Divider(height: 22),
-          Row(
-            children: [
-              const Icon(Icons.cleaning_services_outlined,
-                  size: 16, color: AppColors.primary),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  d.service.name,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.navy,
-                  ),
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              children: [
+                _InfoLine(
+                  icon: Icons.calendar_today_outlined,
+                  text:
+                      '${tanggalLengkap(d.date)}, ${d.timeSlot.replaceAll(' ', '')}',
                 ),
-              ),
-              if (inProgress)
-                Text(
-                  'Estimasi Tiba ${order.estimate}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.accent,
-                  ),
+                const SizedBox(height: 8),
+                _InfoLine(
+                  icon: Icons.badge_outlined,
+                  text: 'Petugas: ${d.petugasPref}',
                 ),
-            ],
+                if (_inProgress(order)) ...[
+                  const SizedBox(height: 8),
+                  _InfoLine(
+                    icon: Icons.schedule,
+                    text: 'Estimasi tiba ${order.estimate}',
+                    highlight: true,
+                  ),
+                ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
           if (order.status == OrderStatus.menungguPembayaran)
@@ -199,30 +240,65 @@ class _OrderCard extends StatelessWidget {
             )
           else
             _Stepper(active: _step),
-          if (inProgress)
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () {
-                  op.advance(order);
-                  if (order.status == OrderStatus.selesai) {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => RatingScreen(order: order),
-                      ),
-                    );
-                  }
-                },
-                icon: const Icon(Icons.fast_forward, size: 16),
-                label: const Text(
-                  'Simulasi: lanjutkan status',
-                  style: TextStyle(fontSize: 11),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Text(
+                'Total',
+                // FONT INTER
+                style: GoogleFonts.inter(
+                  fontSize: 12, 
+                  color: const Color(0xFF7C8594),
                 ),
               ),
-            ),
+              const Spacer(),
+              Text(
+                rupiah(d.total),
+                // FONT INTER
+                style: GoogleFonts.inter(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.primary,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final bool highlight;
+
+  const _InfoLine({
+    required this.icon,
+    required this.text,
+    this.highlight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon,
+            size: 15, color: highlight ? AppColors.accent : AppColors.primary),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            // FONT INTER
+            style: GoogleFonts.inter(
+              fontSize: 12,
+              fontWeight: highlight ? FontWeight.w700 : FontWeight.w500,
+              color: highlight ? AppColors.accent : AppColors.navy,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -241,6 +317,32 @@ class _Stepper extends StatelessWidget {
         ),
       );
 
+  Widget _dot(int i) {
+    if (i < active) {
+      return Container(
+        width: 18,
+        height: 18,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.primary,
+        ),
+        child: const Icon(Icons.check, size: 12, color: Colors.white),
+      );
+    }
+    if (i == active) {
+      return const PulseDot(color: AppColors.primary, size: 18);
+    }
+    return Container(
+      width: 18,
+      height: 18,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFD5DAE3), width: 2),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -253,34 +355,18 @@ class _Stepper extends StatelessWidget {
                 Row(
                   children: [
                     i == 0 ? const Spacer() : _line(i <= active),
-                    Container(
-                      width: 18,
-                      height: 18,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: i <= active ? AppColors.primary : Colors.white,
-                        border: Border.all(
-                          color: i <= active
-                              ? AppColors.primary
-                              : const Color(0xFFD5DAE3),
-                          width: 2,
-                        ),
-                      ),
-                      child: i <= active
-                          ? const Icon(Icons.circle,
-                              size: 6, color: Colors.white)
-                          : null,
-                    ),
+                    _dot(i),
                     i == _labels.length - 1
                         ? const Spacer()
                         : _line(i < active),
                   ],
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 8),
                 Text(
                   _labels[i],
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  // FONT INTER
+                  style: GoogleFonts.inter(
                     fontSize: 10,
                     fontWeight: i == active ? FontWeight.w700 : FontWeight.w500,
                     color: i <= active
@@ -296,51 +382,74 @@ class _Stepper extends StatelessWidget {
   }
 }
 
-class _Illustration extends StatelessWidget {
+class _Mascot extends StatelessWidget {
   final OrderStatus status;
 
-  const _Illustration({required this.status});
+  const _Mascot({required this.status});
 
   @override
   Widget build(BuildContext context) {
     final message = status == OrderStatus.dalamPerjalanan
         ? 'Petugas sedang dalam perjalanan menuju lokasi kos kamu.'
         : 'Pesananmu sedang diproses. Petugas akan segera berangkat.';
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        children: [
-          Container(
-            width: 170,
-            height: 170,
-            decoration: const BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.light,
-            ),
-            child: const Icon(
-              Icons.cleaning_services_rounded,
-              size: 80,
-              color: AppColors.primary,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.accent,
+
+    return FadeSlideIn(
+      index: 2,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Column(
+          children: [
+            Container(
+              width: 220,
+              height: 220,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    AppColors.light,
+                    AppColors.light.withValues(alpha: 0.55),
+                  ],
+                ),
+              ),
+              child: Image.asset(
+                'assets/images/petugas.png',
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const Icon(
+                  Icons.cleaning_services_rounded,
+                  size: 90,
+                  color: AppColors.primary,
+                ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                // FONT INTER
+                style: GoogleFonts.inter(
+                  fontSize: 12,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.accent,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

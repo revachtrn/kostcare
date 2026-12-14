@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // IMPORT FONT INTER
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../models/models.dart';
@@ -50,7 +51,12 @@ class _RatingScreenState extends State<RatingScreen> {
       review: _reviewC.text,
     );
     messenger.showSnackBar(
-      const SnackBar(content: Text('Terima kasih atas penilaianmu!')),
+      SnackBar(
+        content: Text(
+          'Terima kasih atas penilaianmu!',
+          style: GoogleFonts.inter(),
+        ),
+      ),
     );
     navigator.pop();
     nav.setTab(3);
@@ -99,7 +105,8 @@ class _RatingScreenState extends State<RatingScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                // FONT INTER
+                style: GoogleFonts.inter(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   color: AppColors.navy,
@@ -107,7 +114,11 @@ class _RatingScreenState extends State<RatingScreen> {
               ),
               Text(
                 subtitle,
-                style: const TextStyle(fontSize: 11, color: Color(0xFF7C8594)),
+                // FONT INTER
+                style: GoogleFonts.inter(
+                  fontSize: 11, 
+                  color: const Color(0xFF7C8594),
+                ),
               ),
               const SizedBox(height: 6),
               StarInput(value: value, onChanged: onChanged, size: 28),
@@ -136,21 +147,23 @@ class _RatingScreenState extends State<RatingScreen> {
                           const Icon(Icons.check_circle,
                               size: 44, color: AppColors.primary),
                           const SizedBox(height: 6),
-                          const Text(
+                          Text(
                             'Layanan Selesai!',
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 16,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
                             ),
                           ),
                           const SizedBox(height: 2),
-                          const Text(
+                          Text(
                             'Terima kasih telah menggunakan layanan KostCare.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: Color(0xFF7C8594),
+                              color: const Color(0xFF7C8594),
                             ),
                           ),
                         ],
@@ -160,20 +173,22 @@ class _RatingScreenState extends State<RatingScreen> {
                     _card(
                       Column(
                         children: [
-                          const Text(
+                          Text(
                             'Bagaimana pengalamanmu?',
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: AppColors.navy,
                             ),
                           ),
                           const SizedBox(height: 4),
-                          const Text(
+                          Text(
                             'Beri penilaian untuk layanan ini.',
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 11,
-                              color: Color(0xFF7C8594),
+                              color: const Color(0xFF7C8594),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -181,7 +196,8 @@ class _RatingScreenState extends State<RatingScreen> {
                           const SizedBox(height: 4),
                           Text(
                             _label(_overall),
-                            style: const TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: AppColors.accent,
@@ -204,11 +220,12 @@ class _RatingScreenState extends State<RatingScreen> {
                             onChanged: (v) => setState(() => _layanan = v),
                           ),
                           const SizedBox(height: 18),
-                          const Align(
+                          Align(
                             alignment: Alignment.centerLeft,
                             child: Text(
                               'Tulis Ulasan (Opsional)',
-                              style: TextStyle(
+                              // FONT INTER
+                              style: GoogleFonts.inter(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
                                 color: AppColors.navy,
@@ -220,12 +237,14 @@ class _RatingScreenState extends State<RatingScreen> {
                             controller: _reviewC,
                             maxLines: 4,
                             maxLength: 500,
-                            style: const TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                                 fontSize: 13, color: AppColors.navy),
                             decoration: InputDecoration(
                               hintText: 'Ceritakan pengalamanmu di sini...',
-                              hintStyle: const TextStyle(
-                                  color: Color(0xFFA7ADBA), fontSize: 13),
+                              // FONT INTER
+                              hintStyle: GoogleFonts.inter(
+                                  color: const Color(0xFFA7ADBA), fontSize: 13),
                               filled: true,
                               fillColor: Colors.white,
                               border: OutlineInputBorder(

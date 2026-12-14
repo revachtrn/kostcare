@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import '../core/app_colors.dart';
 import '../models/models.dart';
@@ -122,7 +123,7 @@ class ServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: Colors.white,
         elevation: 1.5,

@@ -58,21 +58,22 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 12,
-            offset: const Offset(0, -2),
+            color: AppColors.primary.withValues(alpha: 0.14),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 66,
           child: Row(
             children: List.generate(_items.length, (i) {
               final item = _items[i];
@@ -81,13 +82,30 @@ class _BottomBar extends StatelessWidget {
                   active ? AppColors.primary : const Color(0xFFA7ADBA);
               return Expanded(
                 child: InkWell(
+                  borderRadius: BorderRadius.circular(22),
                   onTap: () => onTap(i),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(active ? item.activeIcon : item.icon,
-                          color: color, size: 24),
-                      const SizedBox(height: 3),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: active ? 18 : 0,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              active ? AppColors.light : Colors.transparent,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: Icon(
+                          active ? item.activeIcon : item.icon,
+                          color: color,
+                          size: 24,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
                       Text(
                         item.label,
                         style: TextStyle(

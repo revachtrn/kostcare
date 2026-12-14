@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // IMPORT FONT INTER
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/format.dart';
@@ -40,7 +41,8 @@ class ReviewScreen extends StatelessWidget {
                   Center(
                     child: Text(
                       service.name,
-                      style: const TextStyle(
+                      // FONT INTER
+                      style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppColors.primary,
@@ -50,7 +52,8 @@ class ReviewScreen extends StatelessWidget {
                   Center(
                     child: Text(
                       rupiah(service.price),
-                      style: const TextStyle(
+                      // FONT INTER
+                      style: GoogleFonts.inter(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: AppColors.navy,
@@ -60,9 +63,10 @@ class ReviewScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   _Summary(stats: stats),
                   const SizedBox(height: 18),
-                  const Text(
+                  Text(
                     'Ulasan Pelanggan',
-                    style: TextStyle(
+                    // FONT INTER
+                    style: GoogleFonts.inter(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: AppColors.navy,
@@ -102,19 +106,24 @@ class _Summary extends StatelessWidget {
       ),
       child: Column(
         children: [
-          const Text(
+          Text(
             'Rating Layanan',
-            style: TextStyle(
+            // FONT INTER
+            style: GoogleFonts.inter(
               fontSize: 14,
               fontWeight: FontWeight.w800,
               color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 2),
-          const Text(
+          Text(
             'Ulasan dari pelanggan yang sudah menggunakan layanan ini.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: Color(0xFF7C8594)),
+            // FONT INTER
+            style: GoogleFonts.inter(
+              fontSize: 11, 
+              color: const Color(0xFF7C8594),
+            ),
           ),
           const SizedBox(height: 14),
           Row(
@@ -123,7 +132,8 @@ class _Summary extends StatelessWidget {
                 children: [
                   Text(
                     stats.averageText,
-                    style: const TextStyle(
+                    // FONT INTER
+                    style: GoogleFonts.inter(
                       fontSize: 38,
                       fontWeight: FontWeight.w800,
                       color: AppColors.primary,
@@ -133,9 +143,10 @@ class _Summary extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     '(${stats.count} ulasan)',
-                    style: const TextStyle(
+                    // FONT INTER
+                    style: GoogleFonts.inter(
                       fontSize: 11,
-                      color: Color(0xFF7C8594),
+                      color: const Color(0xFF7C8594),
                     ),
                   ),
                 ],
@@ -151,7 +162,8 @@ class _Summary extends StatelessWidget {
                           children: [
                             Text(
                               '$star',
-                              style: const TextStyle(
+                              // FONT INTER
+                              style: GoogleFonts.inter(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.navy,
@@ -178,9 +190,10 @@ class _Summary extends StatelessWidget {
                               child: Text(
                                 '${(stats.percent(star) * 100).round()}%',
                                 textAlign: TextAlign.right,
-                                style: const TextStyle(
+                                // FONT INTER
+                                style: GoogleFonts.inter(
                                   fontSize: 10,
-                                  color: Color(0xFF7C8594),
+                                  color: const Color(0xFF7C8594),
                                 ),
                               ),
                             ),
@@ -227,7 +240,8 @@ class _ReviewCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   review.name,
-                  style: const TextStyle(
+                  // FONT INTER
+                  style: GoogleFonts.inter(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: AppColors.navy,
@@ -236,7 +250,11 @@ class _ReviewCard extends StatelessWidget {
               ),
               Text(
                 review.date,
-                style: const TextStyle(fontSize: 11, color: Color(0xFF7C8594)),
+                // FONT INTER
+                style: GoogleFonts.inter(
+                  fontSize: 11, 
+                  color: const Color(0xFF7C8594),
+                ),
               ),
             ],
           ),
@@ -246,7 +264,8 @@ class _ReviewCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               review.text,
-              style: const TextStyle(
+              // FONT INTER
+              style: GoogleFonts.inter(
                 fontSize: 12,
                 height: 1.4,
                 color: AppColors.navy,

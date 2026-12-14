@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart'; // IMPORT FONT INTER
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../core/format.dart';
@@ -52,11 +53,12 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         size: 20, color: AppColors.primary),
                     onPressed: () => Navigator.pop(context),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Detail Layanan',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
+                      // FONT INTER
+                      style: GoogleFonts.inter(
                         fontSize: 18,
                         fontWeight: FontWeight.w800,
                         color: AppColors.navy,
@@ -99,7 +101,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                         children: [
                           Text(
                             s.name,
-                            style: const TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 22,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
@@ -121,7 +124,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   stats.averageText,
-                                  style: const TextStyle(
+                                  // FONT INTER
+                                  style: GoogleFonts.inter(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.navy,
@@ -130,9 +134,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   '(${stats.count} ulasan)',
-                                  style: const TextStyle(
+                                  // FONT INTER
+                                  style: GoogleFonts.inter(
                                     fontSize: 12,
-                                    color: Color(0xFF7C8594),
+                                    color: const Color(0xFF7C8594),
                                   ),
                                 ),
                               ],
@@ -141,7 +146,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           const SizedBox(height: 8),
                           Text(
                             '${rupiah(s.price)} / ${s.unit}',
-                            style: const TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 20,
                               fontWeight: FontWeight.w800,
                               color: AppColors.navy,
@@ -150,16 +156,18 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                           const SizedBox(height: 8),
                           Text(
                             s.detailDesc,
-                            style: const TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               height: 1.4,
-                              color: Color(0xFF7C8594),
+                              color: const Color(0xFF7C8594),
                             ),
                           ),
                           const SizedBox(height: 18),
-                          const Text(
+                          Text(
                             'Apa saja yang termasuk?',
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 14,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
@@ -185,7 +193,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                   Expanded(
                                     child: Text(
                                       item,
-                                      style: const TextStyle(
+                                      // FONT INTER
+                                      style: GoogleFonts.inter(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         color: AppColors.navy,
@@ -196,9 +205,10 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                               ),
                             ),
                           const SizedBox(height: 14),
-                          const Text(
+                          Text(
                             'Add-on (Opsional)',
-                            style: TextStyle(
+                            // FONT INTER
+                            style: GoogleFonts.inter(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
                               color: AppColors.primary,
@@ -229,7 +239,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                     Expanded(
                                       child: Text(
                                         s.addons[i].name,
-                                        style: const TextStyle(
+                                        // FONT INTER
+                                        style: GoogleFonts.inter(
                                           fontSize: 12,
                                           fontWeight: FontWeight.w600,
                                           color: AppColors.navy,
@@ -238,7 +249,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                                     ),
                                     Text(
                                       '+${rupiah(s.addons[i].price)}',
-                                      style: const TextStyle(
+                                      // FONT INTER
+                                      style: GoogleFonts.inter(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w700,
                                         color: AppColors.navy,
@@ -272,10 +284,11 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Total',
-                          style: TextStyle(
+                          // FONT INTER
+                          style: GoogleFonts.inter(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
                             color: AppColors.navy,
@@ -284,7 +297,8 @@ class _ServiceDetailScreenState extends State<ServiceDetailScreen> {
                       ),
                       Text(
                         rupiah(_total),
-                        style: const TextStyle(
+                        // FONT INTER
+                        style: GoogleFonts.inter(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.navy,
