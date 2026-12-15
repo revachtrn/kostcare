@@ -4,7 +4,7 @@ Aplikasi pemesanan layanan kebersihan kos berbasis Flutter (frontend) dan Larave
 
 ## Deskripsi
 
-KostCare adalah solusi lengkap untuk manajemen layanan kebersihan kos, memunginkan penghunis kos dan pelanggan untuk dengan mudah jadwalkan dan mengatur jasa pemeliharan kos. Aplikasi ini memungkinkan pemesanan layanan cleaning, pengelolaan data kos, dan tracking status pemesanan dalam waktu nyata.
+KostCare adalah solusi lengkap untuk manajemen layanan kebersihan kos, memunginkan penghuni kos dan pelanggan untuk dengan mudah jadwalkan dan mengatur jasa pemeliharan kos. Aplikasi ini memungkinkan pemesanan layanan cleaning, pengelolaan data kos, dan tracking status pemesanan dalam waktu nyata.
 
 ## Tech Stack
 
