@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\KosController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\ServiceController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -7,43 +11,34 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the ApiRouteServiceProvider within a group that
-| is assigned the "api" middleware group. Enjoy building your API!
-|
 */
 
+// Public routes
+Route::post('/auth/register', [AuthController::class, 'register']);
+Route::post('/auth/login', [AuthController::class, 'login']);
+
+// Protected routes (butuh token Sanctum)
 Route::middleware('auth:sanctum')->group(function () {
-    // User routes
+    // User & auth
     Route::get('/user', function (Request $request) {
         return $request->user();
     });
-
-    // Auth routes
-    Route::post('/auth/logout', function (Request $request) {
-        $request->user()->currentAccessToken()->delete();
-        return response()->json(['message' => 'Logged out']);
-    });
+    Route::get('/auth/me', [AuthController::class, 'me']);
+    Route::put('/auth/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/auth/logout', [AuthController::class, 'logout']);
 
     // Kos routes
-    Route::get('/kos', [\App\Http\Controllers\Api\KosController::class, 'index']);
-    Route::get('/kos/{id}', [\App\Http\Controllers\Api\KosController::class, 'show']);
+    Route::get('/kos', [KosController::class, 'index']);
+    Route::get('/kos/{id}', [KosController::class, 'show']);
 
     // Service routes
-    Route::get('/services', [\App\Http\Controllers\Api\ServiceController::class, 'index']);
-    Route::get('/services/{id}', [\App\Http\Controllers\Api\ServiceController::class, 'show']);
+    Route::get('/services', [ServiceController::class, 'index']);
+    Route::get('/services/{id}', [ServiceController::class, 'show']);
 
-    // Order routes (authenticated)
-    Route::middleware('auth:sanctum')->group(function () {
-        Route::get('/orders', [\App\Http\Controllers\Api\OrderController::class, 'index']);
-        Route::post('/orders', [\App\Http\Controllers\Api\OrderController::class, 'store']);
-        Route::get('/orders/{id}', [\App\Http\Controllers\Api\OrderController::class, 'show']);
-        Route::put('/orders/{id}/status', [\App\Http\Controllers\Api\OrderController::class, 'updateStatus']);
-        Route::post('/orders/{id}/rating', [\App\Http\Controllers\Api\OrderController::class, 'submitRating']);
-    });
+    // Order routes ({code} = kode pesanan, misal KC2026121401)
+    Route::get('/orders', [OrderController::class, 'index']);
+    Route::post('/orders', [OrderController::class, 'store']);
+    Route::get('/orders/{code}', [OrderController::class, 'show']);
+    Route::put('/orders/{code}/status', [OrderController::class, 'updateStatus']);
+    Route::post('/orders/{code}/rating', [OrderController::class, 'submitRating']);
 });
-
-// Public routes
-Route::post('/auth/register', [\App\Http\Controllers\Api\AuthController::class, 'register']);
-Route::post('/auth/login', [\App\Http\Controllers\Api\AuthController::class, 'login']);

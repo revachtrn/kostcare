@@ -43,7 +43,7 @@ class KostCareApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => NavProvider()),
-        ChangeNotifierProvider(create: (_) => UserProvider()),
+        ChangeNotifierProvider(create: (_) => UserProvider(onNotify: _notify)),
         ChangeNotifierProvider(create: (_) => OrderProvider(onNotify: _notify)),
       ],
       child: MaterialApp(
