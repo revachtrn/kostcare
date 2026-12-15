@@ -9,12 +9,13 @@ import '../shell/main_shell.dart';
 import 'register_screen.dart';
 import '../../widgets/auth_parts.dart';
 import '../../services/api_service.dart';
+import 'forgot_password_screen.dart';   // ← TAMBAHAN
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-State<LoginScreen> createState() => _LoginScreenState();
+  State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -39,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
     final email = _emailC.text.trim();
     final password = _passC.text;
 
-      try {
+    try {
       final data = await ApiService.login(email: email, password: password);
       if (!mounted) return;
       // Simpan token ke ApiService
@@ -102,6 +103,33 @@ class _LoginScreenState extends State<LoginScreen> {
             return null;
           },
         ),
+        // ── TAMBAHAN: link Lupa Password? ──
+        const SizedBox(height: 6),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const ForgotPasswordScreen(),
+              ),
+            ),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 0),
+              minimumSize: const Size(0, 0),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text(
+              'Lupa Password?',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: Color(0xFF2F7BE0),
+              ),
+            ),
+          ),
+        ),
+        // ── AKHIR TAMBAHAN ──
         const SizedBox(height: 22),
         PrimaryButton(label: 'Login', onPressed: _login),
         const SizedBox(height: 14),

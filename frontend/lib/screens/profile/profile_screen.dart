@@ -8,7 +8,6 @@ import '../../providers/app_providers.dart';
 import '../assistant/assistant_screen.dart';
 import '../auth/login_screen.dart';
 import 'about_screen.dart';
-import 'address_screen.dart';
 import 'change_password_screen.dart';
 import 'edit_profile_screen.dart';
 
@@ -178,14 +177,20 @@ class ProfileScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          // ================= HEADER (nuansa biru lebih elegan) =================
           Container(
             width: double.infinity,
-            padding: EdgeInsets.fromLTRB(20, top + 16, 20, 22),
+            padding: EdgeInsets.fromLTRB(20, top + 16, 20, 26),
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFD3E6FF), AppColors.background],
+                colors: [
+                  Color(0xFFBFDCFF), // biru lembut di atas
+                  Color(0xFFDDEBFF), // transisi biru muda
+                  AppColors.background, // menyatu ke background
+                ],
+                stops: [0.0, 0.55, 1.0],
               ),
             ),
             child: Column(
@@ -196,9 +201,11 @@ class ProfileScreen extends StatelessWidget {
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
                     color: AppColors.navy,
+                    letterSpacing: 0.2,
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
+                // ---- Avatar dengan ring gradient biru ----
                 GestureDetector(
                   onTap: () => _changePhoto(context),
                   child: Stack(
@@ -206,41 +213,61 @@ class ProfileScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          color: Colors.white,
                           shape: BoxShape.circle,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [Color(0xFF8CBBFF), AppColors.primary],
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.2),
-                              blurRadius: 16,
-                              offset: const Offset(0, 6),
+                              color: AppColors.primary.withValues(alpha: 0.28),
+                              blurRadius: 22,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
-                        child: CircleAvatar(
-                          radius: 48,
-                          backgroundColor: AppColors.light,
-                          backgroundImage: image,
-                          child: image == null
-                              ? Text(
-                                  initial,
-                                  style: GoogleFonts.inter(
-                                    fontSize: 36,
-                                    fontWeight: FontWeight.w800,
-                                    color: AppColors.primary,
-                                  ),
-                                )
-                              : null,
+                        child: Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: CircleAvatar(
+                            radius: 46,
+                            backgroundColor: AppColors.light,
+                            backgroundImage: image,
+                            child: image == null
+                                ? Text(
+                                    initial,
+                                    style: GoogleFonts.inter(
+                                      fontSize: 36,
+                                      fontWeight: FontWeight.w800,
+                                      color: AppColors.primary,
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
                       Positioned(
-                        right: 2,
-                        bottom: 2,
+                        right: 0,
+                        bottom: 0,
                         child: Container(
-                          padding: const EdgeInsets.all(7),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: AppColors.primary,
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
+                            border:
+                                Border.all(color: Colors.white, width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    AppColors.primary.withValues(alpha: 0.35),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
                           ),
                           child: const Icon(Icons.camera_alt,
                               size: 14, color: Colors.white),
@@ -249,7 +276,7 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
                 Text(
                   user.name,
                   style: GoogleFonts.inter(
@@ -266,17 +293,19 @@ class ProfileScreen extends StatelessWidget {
                     color: const Color(0xFF7C8594),
                   ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
+                // ---- Kartu statistik dengan shadow biru lembut ----
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  padding: const EdgeInsets.symmetric(vertical: 16),
                   decoration: BoxDecoration(
                     color: Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: const Color(0xFFE3EEFF)),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.08),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
+                        color: AppColors.primary.withValues(alpha: 0.10),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
@@ -293,6 +322,7 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          // ================= MENU (tidak diubah, hanya Alamat dihapus) =================
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Column(
@@ -307,13 +337,7 @@ class ProfileScreen extends StatelessWidget {
                       subtitle: 'Ubah nama dan email',
                       onTap: () => _open(context, const EditProfileScreen()),
                     ),
-                    _MenuTile(
-                      icon: Icons.location_on_outlined,
-                      title: 'Alamat Kos',
-                      subtitle:
-                          user.address.isEmpty ? 'Belum diatur' : user.address,
-                      onTap: () => _open(context, const AddressScreen()),
-                    ),
+                    // ❌ Menu "Alamat Kos" DIHAPUS sesuai permintaan
                     _MenuTile(
                       icon: Icons.lock_outline,
                       title: 'Ubah Password',
@@ -354,7 +378,8 @@ class ProfileScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.logout, size: 18, color: Color(0xFFC0392B)),
+                        const Icon(Icons.logout,
+                            size: 18, color: Color(0xFFC0392B)),
                         const SizedBox(width: 8),
                         Text(
                           'Logout',
@@ -390,7 +415,6 @@ class _Stat extends StatelessWidget {
         children: [
           Text(
             value,
-            // FONT INTER
             style: GoogleFonts.inter(
               fontSize: 20,
               fontWeight: FontWeight.w800,
@@ -400,9 +424,8 @@ class _Stat extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             label,
-            // FONT INTER
             style: GoogleFonts.inter(
-              fontSize: 11, 
+              fontSize: 11,
               color: const Color(0xFF7C8594),
             ),
           ),
@@ -432,7 +455,6 @@ class _SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 4, 0, 10),
       child: Text(
         text,
-        // FONT INTER
         style: GoogleFonts.inter(
           fontSize: 13,
           fontWeight: FontWeight.w800,
@@ -515,7 +537,6 @@ class _MenuTile extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    // FONT INTER
                     style: GoogleFonts.inter(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
@@ -527,7 +548,6 @@ class _MenuTile extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    // FONT INTER
                     style: GoogleFonts.inter(
                       fontSize: 11,
                       color: const Color(0xFF7C8594),
