@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../core/payment_config.dart';
 import '../models/models.dart';
+import '../services/api_service.dart';
 
 /// Mengatur tab navigasi bawah dan filter layanan.
 class NavProvider extends ChangeNotifier {
@@ -25,25 +27,34 @@ class NavProvider extends ChangeNotifier {
   }
 }
 
-/// Data pengguna yang sedang login (sementara, belum dari backend).
+/// Data pengguna yang sedang login (dari backend authentication).
 class UserProvider extends ChangeNotifier {
   String name = 'Pengguna';
   String email = '';
   String address = '';
   Uint8List? photoBytes; // foto yang dipilih dari galeri/kamera
   String? photoUrl; // foto dari akun Google
+  String? token; // Sanctum token
 
   String get firstName {
     final first = name.trim().split(' ').first;
     return first.isEmpty ? 'Pengguna' : first;
   }
 
-  void login(String email) {
+  bool get isLoggedIn => token != null && token!.isNotEmpty;
+
+  void login(String email, {String? nameFromBackend}) {
     this.email = email;
-    final local = email.split('@').first;
-    name = local.isEmpty
-        ? 'Pengguna'
-        : local[0].toUpperCase() + local.substring(1);
+    token = nameFromBackend != null ? nameFromBackend : '';
+    // Nama akan diambil dari backend response, simpan jika ada
+    if (nameFromBackend != null && nameFromBackend.isNotEmpty) {
+      name = nameFromBackend;
+    } else {
+      final local = email.split('@').first;
+      name = local.isEmpty
+          ? 'Pengguna'
+          : local[0].toUpperCase() + local.substring(1);
+    }
     notifyListeners();
   }
 
@@ -61,6 +72,7 @@ class UserProvider extends ChangeNotifier {
     this.name = name.trim().isEmpty ? 'Pengguna' : name.trim();
     this.email = email;
     this.photoUrl = photoUrl;
+    token = ''; // Google login belum diimplementasikan full di backend
     photoBytes = null;
     notifyListeners();
   }
@@ -94,11 +106,24 @@ class UserProvider extends ChangeNotifier {
     address = '';
     photoBytes = null;
     photoUrl = null;
+    token = null;
+    notifyListeners();
+  }
+
+  /// Hapus token (logout).
+  void logout() {
+    token = null;
+    email = '';
+    name = 'Pengguna';
+    address = '';
+    photoBytes = null;
+    photoUrl = null;
+    ApiService.setToken(''); // Hapus token dari ApiService
     notifyListeners();
   }
 }
 
-/// Daftar pesanan (sementara disimpan di memori, belum dari backend).
+/// Daftar pesanan (dari backend API, disinkronkan saat login).
 /// Status berjalan otomatis setelah pembayaran, menggantikan peran petugas.
 class OrderProvider extends ChangeNotifier {
   OrderProvider({this.onNotify});
@@ -200,5 +225,87 @@ class OrderProvider extends ChangeNotifier {
   void dispose() {
     _cancelTimers();
     super.dispose();
+  }
+
+  /// Fetch orders dari backend API dan isi daftar pesanan.
+  /// Panggil setelah login berhasil untuk memuat riwayat pesanan user.
+  Future<void> fetchOrders() async {
+    try {
+      final response = await ApiService.getOrders();
+
+      if (response != null && response.statusCode == 200) {
+        final Map<String, dynamic> jsonData = jsonDecode(response.body);
+        if (jsonData['data'] != null) {
+          final List<dynamic> ordersList = jsonData['data'];
+          _orders.clear();
+          for (var orderData in ordersList) {
+            final service = Service(
+              id: orderData['data']['service']['id'].toString(),
+              name: orderData['data']['service']['name'] ?? '',
+              category: orderData['data']['service']['category'] ?? 'cleaning',
+              shortDesc: orderData['data']['service']['short_desc'] ?? '',
+              detailDesc: orderData['data']['service']['detail_desc'] ?? '',
+              price: int.parse(orderData['data']['service']['price'].toString()),
+              unit: orderData['data']['service']['unit'] ?? 'kamar',
+              image: orderData['data']['service']['image'] ?? '',
+              includes: List<String>.from(orderData['data']['service']['includes'] ?? []),
+              addons: (orderData['data']['service']['addons'] as List<dynamic>?)
+                  ?.map((a) => Addon(
+                    a['name'] ?? '',
+                    int.parse(a['price'].toString()),
+                  ))
+                  .toList() ??
+                  [],
+              rating: (orderData['data']['service']['rating'] ?? 0).toDouble(),
+              reviewCount: orderData['data']['service']['review_count'] ?? 0,
+            );
+
+            final bookingData = BookingData(
+              service: service,
+              addons: service.addons,
+              date: DateTime.tryParse(orderData['data']['date']) ?? DateTime.now(),
+              timeSlot: orderData['data']['time_slot'] ?? '',
+              petugasPref: orderData['data']['petugas_pref'] ?? 'Bebas' as String?,
+              address: orderData['data']['address'] ?? '',
+              notes: orderData['data']['notes'] ?? '',
+            );
+
+            final order = Order(
+              code: orderData['code'] ?? '',
+              data: bookingData,
+              createdAt: DateTime.tryParse(orderData['data']['created_at']) ?? DateTime.now(),
+              vaNumber: orderData['va_number'] ?? '',
+              paymentMethod:
+                  orderData['payment_method'] ?? 'qris' as String?,
+              status: _parseOrderStatus(orderData['status'] ?? 'menungguPembayaran'),
+            );
+            order.serviceRating = orderData['service_rating']?.toInt();
+            order.petugasRating = orderData['petugas_rating']?.toInt();
+            order.review = orderData['review'];
+            _orders.add(order);
+          }
+          notifyListeners();
+        }
+      }
+    } catch (e) {
+      print('Error fetching orders: $e');
+    }
+  }
+
+  OrderStatus _parseOrderStatus(String status) {
+    switch (status) {
+      case 'menungguPembayaran':
+        return OrderStatus.menungguPembayaran;
+      case 'diproses':
+        return OrderStatus.diproses;
+      case 'dalamPerjalanan':
+        return OrderStatus.dalamPerjalanan;
+      case 'selesai':
+        return OrderStatus.selesai;
+      case 'dibatalkan':
+        return OrderStatus.dibatalkan;
+      default:
+        return OrderStatus.menungguPembayaran;
+    }
   }
 }

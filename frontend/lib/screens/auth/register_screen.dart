@@ -3,10 +3,11 @@ import 'package:provider/provider.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_layout.dart';
-import '../../widgets/auth_parts.dart';
 import '../../widgets/google_button.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
+import '../../widgets/auth_parts.dart';
+import '../../services/api_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -31,21 +32,45 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  void _enter(String name, String email) {
-    // Sementara: belum terhubung ke backend.
-    context.read<UserProvider>().register(name, email);
-    context.read<NavProvider>().setTab(0);
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const MainShell()),
-      (route) => false,
-    );
+  Future<void> _registerWithBackend() async {
+    if (!_formKey.currentState!.validate()) return;
+    final name = _nameC.text.trim();
+    final email = _emailC.text.trim();
+    final password = _passC.text;
+
+    try {
+      final data = await ApiService.register(
+        name: name,
+        email: email,
+        password: password,
+      );
+      if (!mounted) return;
+      // Simpan token ke ApiService
+      ApiService.setToken(data['token'] ?? '');
+      // Update user provider
+      context.read<UserProvider>().register(name, email);
+      // Navigasi ke home
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainShell()),
+        (route) => false,
+      );
+    } catch (e) {
+      // Tampilkan error dan tetap di halaman register
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Daftar gagal: $e'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+    }
   }
 
   void _register() {
-    if (_formKey.currentState!.validate()) {
-      _enter(_nameC.text, _emailC.text.trim());
-    }
+    _registerWithBackend();
   }
 
   @override
@@ -107,7 +132,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SizedBox(height: 16),
         GoogleButton(
           label: 'Daftar dengan Google',
-          onPressed: () => _enter('Pengguna Google', 'pengguna@gmail.com'),
+          onPressed: () {
+            // Login with Google - simpan email lokal, token akan di-set saat login backend
+            context.read<UserProvider>().loginWithGoogle(
+              name: 'Pengguna Google',
+              email: 'pengguna@gmail.com',
+            );
+            context.read<NavProvider>().setTab(0);
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => const MainShell()),
+              (route) => false,
+            );
+          },
         ),
       ],
     );

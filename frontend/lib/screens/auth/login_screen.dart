@@ -3,17 +3,18 @@ import 'package:provider/provider.dart';
 import '../../providers/app_providers.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/auth_layout.dart';
-import '../../widgets/auth_parts.dart';
 import '../../widgets/google_button.dart';
 import '../../widgets/primary_button.dart';
 import '../shell/main_shell.dart';
 import 'register_screen.dart';
+import '../../widgets/auth_parts.dart';
+import '../../services/api_service.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+State<LoginScreen> createState() => _LoginScreenState();
 }
 
 class _LoginScreenState extends State<LoginScreen> {
@@ -28,20 +29,46 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _enter(String email) {
-    // Sementara: belum terhubung ke backend.
-    context.read<UserProvider>().login(email);
-    context.read<NavProvider>().setTab(0);
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const MainShell()),
-      (route) => false,
-    );
-  }
-
   void _login() {
     if (_formKey.currentState!.validate()) {
-      _enter(_emailC.text.trim());
+      _loginWithBackend();
+    }
+  }
+
+  Future<void> _loginWithBackend() async {
+    final email = _emailC.text.trim();
+    final password = _passC.text;
+
+      try {
+      final data = await ApiService.login(email: email, password: password);
+      if (!mounted) return;
+      // Simpan token ke ApiService
+      ApiService.setToken(data['token'] ?? '');
+      // Update user provider - extract email and name from user Map
+      context.read<UserProvider>().login(
+        data['user']['email'] ?? email,
+        nameFromBackend: data['user']['name']?.toString(),
+      );
+      // Fetch orders dari backend setelah login berhasil
+      final orderProvider = context.read<OrderProvider>();
+      orderProvider.fetchOrders();
+      // Navigasi ke home
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(builder: (_) => const MainShell()),
+        (route) => false,
+      );
+    } catch (e) {
+      // Tampilkan error dan tetap di halaman login
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Login gagal: $e'),
+          backgroundColor: Colors.red,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
     }
   }
 
@@ -91,7 +118,19 @@ class _LoginScreenState extends State<LoginScreen> {
         const SizedBox(height: 16),
         GoogleButton(
           label: 'Login dengan Google',
-          onPressed: () => _enter('pengguna@gmail.com'),
+          onPressed: () {
+            // Login with Google - simpan email lokal, token akan di-set saat login backend
+            context.read<UserProvider>().loginWithGoogle(
+              name: 'Pengguna',
+              email: 'pengguna@gmail.com',
+            );
+            context.read<NavProvider>().setTab(0);
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => const MainShell()),
+              (route) => false,
+            );
+          },
         ),
       ],
     );
